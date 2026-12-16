@@ -1,0 +1,31 @@
+name: Cache proof
+
+on:
+  push:
+    branches: [spike/toolchain-cache-proof]
+
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache: false
+      - id: setup
+        uses: ./
+        with:
+          tinygo-version: '0.42.0'
+          binaryen-version: '116'
+      - shell: bash
+        run: |
+          echo "cache-hit=${{ steps.setup.outputs.cache-hit }}"
+          tinygo version
+          wasm-opt --version
+      - shell: bash
+        run: ./test-build.sh
